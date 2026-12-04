@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: The uwuAOSP Project
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Product IDs distinguish profiles even when their market names are identical. -->
+    <string name="model_oplus_050410">OPPO Enco M31</string>
+    <string name="model_oplus_050c10">OPPO Enco M33</string>
+    <string name="model_oplus_050c14">OnePlus BulletsWireless Z2 ANC</string>
+    <string name="model_oplus_051014">OnePlus Bullets Wireless Z3</string>
+    <string name="model_oplus_060410">OPPO Enco Free</string>
+    <string name="model_oplus_060414">OnePlus Buds</string>
+    <string name="model_oplus_060810">OPPO Enco W31</string>
+    <string name="model_oplus_060814">OnePlus Buds Z</string>
+    <string name="model_oplus_060c10">OPPO Enco W51</string>
+    <string name="model_oplus_060c14">OnePlus Buds Pro</string>
+    <string name="model_oplus_061014">OnePlus Buds Z2</string>
+    <string name="model_oplus_061410">OPPO Enco X</string>
+    <string name="model_oplus_061414">OnePlus Buds N</string>
+    <string name="model_oplus_061810">OPPO Enco Air</string>
+    <string name="model_oplus_061814">OnePlus Buds N</string>
+    <string name="model_oplus_061c10">OPPO Enco Play</string>
+    <string name="model_oplus_061c14">OnePlus Nord Buds CE</string>
+    <string name="model_oplus_062010">OPPO Enco Free2</string>
+    <string name="model_oplus_062014">OnePlus Buds Pro 2</string>
+    <string name="model_oplus_062410">OPPO Enco Buds</string>
+    <string name="model_oplus_062414">OnePlus Nord Buds 2</string>
+    <string name="model_oplus_062810">OPPO Enco Air Lite</string>
+    <string name="model_oplus_062814">OnePlus Buds Ace</string>
+    <string name="model_oplus_062c14">OnePlus Nord Buds 2r</string>
+    <string name="model_oplus_063010">OPPO Enco R</string>
+    <!-- Use the base name when an English variant name is not confirmed. -->
+    <string name="model_oplus_063014">OnePlus Buds Pro 2</string>
+    <string name="model_oplus_063410">OPPO Enco Air2</string>
+    <string name="model_oplus_063414">OnePlus Buds Pro 2R</string>
+    <string name="model_oplus_063810">OPPO Enco Air2 Pro</string>
+    <string name="model_oplus_063c10">OPPO Enco X2</string>
+    <string name="model_oplus_063c14">OnePlus Buds 3</string>
+    <string name="model_oplus_064010">OPPO Enco Free2i</string>
+    <string name="model_oplus_064014">OnePlus Buds Pro 3</string>
+    <string name="model_oplus_064410">OPPO Enco Air2i</string>
+    <string name="model_oplus_064414">OnePlus Nord Buds 3 Pro</string>
+    <string name="model_oplus_064810">OPPO Enco Buds2</string>
+    <string name="model_oplus_064814">OnePlus Buds V</string>
+    <string name="model_oplus_064c10">OPPO Enco Air3</string>
+    <string name="model_oplus_064c14">OnePlus Buds Ace 2</string>
+    <string name="model_oplus_065010">OPPO Enco R Pro</string>
+    <string name="model_oplus_065014">OnePlus Nord Buds 3</string>
+    <string name="model_oplus_065414">OnePlus Buds 4</string>
+    <string name="model_oplus_065810">OPPO Enco R2</string>
+    <string name="model_oplus_065854">OnePlus Nord Buds 3r</string>
+    <string name="model_oplus_065c10">OPPO Enco Air3 Pro</string>
+    <string name="model_oplus_065c14">OnePlus Open Buds</string>
+    <string name="model_oplus_066010">OPPO Enco Free3</string>
+    <string name="model_oplus_066054">OnePlus Buds 3V</string>
+    <string name="model_oplus_066414">OnePlus Buds Ace 3</string>
+    <string name="model_oplus_066810">OPPO Enco X3i</string>
+    <string name="model_oplus_066814">OnePlus Nord Buds 4 Pro</string>
+    <string name="model_oplus_066c10">OPPO Enco Air2</string>
+    <string name="model_oplus_067010">OPPO Enco Air3i</string>
+    <string name="model_oplus_067014">OnePlus Nord Buds 4</string>
+    <string name="model_oplus_067410">OPPO Enco X3</string>
+    <string name="model_oplus_067414">OnePlus Flow Buds</string>
+    <string name="model_oplus_067810">OPPO Enco Air3s</string>
+    <string name="model_oplus_067814">OnePlus Buds Pro 4</string>
+    <string name="model_oplus_067c10">OPPO Enco Air4 Pro</string>
+    <string name="model_oplus_068010">OPPO Enco Buds2 Pro</string>
+    <string name="model_oplus_068410">OPPO Enco R3</string>
+    <string name="model_oplus_068414">OnePlus Buds</string>
+    <string name="model_oplus_068810">OPPO Enco Air 3i</string>
+    <string name="model_oplus_068814">OnePlus Buds Z</string>
+    <string name="model_oplus_068c10">OPPO Enco Free4</string>
+    <string name="model_oplus_069010">OPPO Enco Air4</string>
+    <string name="model_oplus_069850">OPPO Enco Air4i</string>
+    <string name="model_oplus_069c10">OPPO Enco R3 Pro</string>
+    <string name="model_oplus_06a010">OPPO Enco Buds3 Pro+</string>
+    <string name="model_oplus_06a450">OPPO Enco Buds3</string>
+    <string name="model_oplus_06a850">OPPO Enco Buds3 Pro</string>
+    <string name="model_oplus_06ac50">OPPO Enco R4</string>
+    <string name="model_oplus_06b050">OPPO Enco Air4</string>
+    <string name="model_oplus_06b450">OPPO Enco R5</string>
+    <string name="model_oplus_06b810">OPPO Enco Clip</string>
+    <string name="model_oplus_06bc10">OPPO Enco X3s</string>
+    <string name="model_oplus_06c010">OPPO Enco Free4 (Dynaudio Edition)</string>
+    <string name="model_oplus_06c410">OPPO Enco Air5 Pro</string>
+    <string name="model_oplus_06c810">OPPO Enco Air5s</string>
+    <string name="model_oplus_06d810">OPPO Enco Air5</string>
+    <string name="model_oplus_06e010">OPPO Enco Clip2</string>
+    <string name="model_oplus_06e410">OnePlus Buds Clip</string>
+    <string name="model_oplus_06e810">OPPO Enco Air5s</string>
+    <string name="model_oplus_06ec10">OPPO Enco X4</string>
+    <string name="model_oplus_06f010">OPPO Enco Air4s</string>
+    <string name="model_oplus_06f450">OPPO Enco Buds3s</string>
+</resources>

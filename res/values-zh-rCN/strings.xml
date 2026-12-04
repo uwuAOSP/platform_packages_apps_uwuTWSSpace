@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: The uwuAOSP Project
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+
+    <string name="control_reconnect">重新连接</string>
+    <string name="control_connecting">正在连接…</string>
+    <string name="control_disconnected">耳机控制未连接</string>
+    <string name="control_connection_summary">耳机仍可正常播放音频，但无法使用耳机控制功能。</string>
+    <string name="status_disconnected">未连接</string>
+
+    <string name="section_noise_control">噪声控制</string>
+    <string name="noise_off">关闭</string>
+    <string name="noise_transparency">通透</string>
+    <string name="noise_anc">降噪</string>
+    <string name="noise_adaptive">自适应</string>
+    <string name="noise_level_title">降噪强度</string>
+    <string name="noise_level_hint">点按即可控制降噪强度</string>
+    <string name="noise_level_sheet_title">降噪效果调节</string>
+    <string name="noise_level_unknown">无法读取当前档位</string>
+    <string name="noise_level_apply_failed">未能确认新档位</string>
+    <string name="noise_level_deep_summary">采用实时自适应算法，带来最佳的降噪效果</string>
+    <string name="noise_level_medium_summary">适用于街道、商场等噪声强度适中的场合</string>
+    <string name="noise_level_light_summary">适用于居家、办公室等噪声强度较小的场合</string>
+    <string name="noise_level_smart_summary">根据环境噪声，自动切换深度、中度、轻度降噪</string>
+    <string name="noise_level_smart">智能</string>
+    <string name="noise_level_deep">深度</string>
+    <string name="noise_level_medium">中度</string>
+    <string name="noise_level_light">轻度</string>
+    <string name="noise_level_adaptive_less">轻微</string>
+    <string name="noise_level_adaptive_standard">标准</string>
+    <string name="noise_level_adaptive_more">增强</string>
+
+    <string name="section_sound">音效</string>
+    <string name="eq_preset_unknown">无法读取当前预设</string>
+    <string name="eq_classic">经典</string>
+    <string name="eq_original_sound">纯粹原音</string>
+    <string name="eq_dynamic_bass">动感低音</string>
+    <string name="eq_bass_boost">脉冲低音</string>
+    <string name="eq_clear_vocals">清澈人声</string>
+    <string name="eq_soft_vocals">悠扬人声</string>
+    <string name="eq_clear">明亮通透</string>
+    <string name="eq_gentle">微醺柔音</string>
+    <string name="eq_ultimate_sound">至臻原音</string>
+    <string name="eq_pure_vocals">纯享人声</string>
+    <string name="eq_thundering_bass">澎湃低音</string>
+    <string name="eq_vibrant">活力动感</string>
+    <string name="eq_dynaudio_featured">丹拿特调</string>
+    <string name="eq_dynaudio_vocal">丹拿人声</string>
+    <string name="eq_dynaudio_original">丹拿原声</string>
+    <string name="eq_dynaudio_hi_res">丹拿高解析</string>
+    <string name="eq_crisp_highs">清亮高音</string>
+    <string name="eq_preset_number">预设 %1$d</string>
+    <string name="eq_preset_apply_failed">未能确认新预设</string>
+    <string name="eq_preset_title">均衡器预设</string>
+    <string name="bass_engine_title">低音增强</string>
+    <string name="bass_engine_summary">增强低频表现</string>
+    <string name="spatial_audio_title">空间音频</string>
+    <string name="spatial_off">关闭</string>
+    <string name="spatial_fixed">固定声场</string>
+    <string name="spatial_head_tracking">头部追踪</string>
+
+    <string name="section_features">设备功能</string>
+    <string name="in_ear_detection_title">佩戴检测</string>
+    <string name="in_ear_detection_summary">摘下耳机时自动暂停播放</string>
+    <string name="gaming_mode_title">低延迟模式</string>
+    <string name="gaming_mode_summary">降低游戏场景下的音频延迟</string>
+    <string name="dual_connection_title">双设备连接</string>
+    <string name="dual_connection_summary">同时保持与两台设备的连接</string>
+</resources>

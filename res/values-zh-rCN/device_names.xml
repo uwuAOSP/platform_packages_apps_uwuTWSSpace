@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: The uwuAOSP Project
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="model_oplus_063014">OnePlus Buds Pro 2（轻享版）</string>
+    <string name="model_oplus_066c10">OPPO Enco Air2（新声版）</string>
+    <string name="model_oplus_06b050">OPPO Enco Air4（新声版）</string>
+    <string name="model_oplus_06c010">OPPO Enco Free4（丹拿版）</string>
+    <string name="model_oplus_06e810">OPPO Enco Air5s（星光版）</string>
+</resources>

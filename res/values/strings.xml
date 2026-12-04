@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: The uwuAOSP Project
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name" translatable="false">uwuTWSSpace</string>
+
+    <string name="status_disconnected">Disconnected</string>
+    <string name="control_reconnect">Reconnect</string>
+    <string name="control_connecting">Connecting earbud controls…</string>
+    <string name="control_disconnected">Earbud controls are disconnected</string>
+    <string name="control_connection_summary">Audio playback still works, but earbud controls are unavailable.</string>
+
+    <string name="section_noise_control">Noise control</string>
+    <string name="noise_off">Off</string>
+    <string name="noise_transparency">Transparency</string>
+    <string name="noise_anc">ANC</string>
+    <string name="noise_adaptive">Adaptive</string>
+    <string name="noise_level_title">Cancellation strength</string>
+    <string name="noise_level_hint">Tap to adjust noise cancellation strength</string>
+    <string name="noise_level_sheet_title">Adjust noise cancellation</string>
+    <string name="noise_level_unknown">Current level unavailable</string>
+    <string name="noise_level_apply_failed">Couldn’t confirm the new level</string>
+    <string name="noise_level_deep_summary">Uses a real-time adaptive algorithm for the best noise cancellation.</string>
+    <string name="noise_level_medium_summary">For moderately noisy places, such as streets and shopping malls.</string>
+    <string name="noise_level_light_summary">For quieter places, such as home or the office.</string>
+    <string name="noise_level_smart_summary">Automatically switches between high, moderate, and low cancellation based on ambient noise.</string>
+    <string name="noise_level_smart">Auto</string>
+    <string name="noise_level_deep">High</string>
+    <string name="noise_level_medium">Moderate</string>
+    <string name="noise_level_light">Low</string>
+    <string name="noise_level_adaptive_less">Less noise</string>
+    <string name="noise_level_adaptive_standard">Standard</string>
+    <string name="noise_level_adaptive_more">More noise</string>
+
+    <string name="section_sound">Sound</string>
+    <string name="eq_preset_title">Equalizer preset</string>
+    <string name="eq_classic">Classic</string>
+    <string name="eq_original_sound">Original sound</string>
+    <string name="eq_dynamic_bass">Dynamic bass</string>
+    <string name="eq_bass_boost">Bass boost</string>
+    <string name="eq_clear_vocals">Clear vocals</string>
+    <string name="eq_soft_vocals">Clear vocals</string>
+    <string name="eq_clear">Clear</string>
+    <string name="eq_gentle">Gentle</string>
+    <string name="eq_ultimate_sound">Ultimate sound</string>
+    <string name="eq_pure_vocals">Pure vocals</string>
+    <string name="eq_thundering_bass">Thundering bass</string>
+    <string name="eq_vibrant">Vibrant</string>
+    <string name="eq_dynaudio_featured">Dynaudio featured</string>
+    <string name="eq_dynaudio_vocal">Dynaudio vocal</string>
+    <!-- EncoDeck labels; not verified against HeyMelody for these presets. -->
+    <string name="eq_dynaudio_original">Dynaudio original</string>
+    <string name="eq_dynaudio_hi_res">Dynaudio Hi-Res</string>
+    <string name="eq_crisp_highs">Crisp highs</string>
+    <!-- uwuTWSSpace fallback and status messages. -->
+    <string name="eq_preset_number">Preset %1$d</string>
+    <string name="eq_preset_unknown">Current preset unavailable</string>
+    <string name="eq_preset_apply_failed">Couldn’t confirm the new preset</string>
+    <string name="bass_engine_title">BassWave</string>
+    <string name="bass_engine_summary">Enhance low-frequency response</string>
+    <string name="spatial_audio_title">Spatial audio</string>
+    <string name="spatial_off">Off</string>
+    <string name="spatial_fixed">Fixed sound field</string>
+    <string name="spatial_head_tracking">Head tracking</string>
+
+    <string name="section_features">Features</string>
+    <string name="in_ear_detection_title">In-ear detection</string>
+    <string name="in_ear_detection_summary">Pause audio when an earbud is removed</string>
+    <string name="gaming_mode_title">Low-latency mode</string>
+    <string name="gaming_mode_summary">Reduce audio delay during gaming</string>
+    <string name="dual_connection_title">Dual connection</string>
+    <string name="dual_connection_summary">Stay connected to two devices at once</string>
+</resources>

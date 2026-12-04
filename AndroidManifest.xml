@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: The uwuAOSP Project
+  SPDX-License-Identifier: Apache-2.0
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.uwuaosp.twsspace">
+
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:name=".TwsSpaceApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_tws_space"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <activity
+            android:name=".ui.TwsOptionSheetActivity"
+            android:exported="true"
+            android:permission="android.permission.BLUETOOTH_PRIVILEGED"
+            android:theme="@style/Theme.UwuTwsSpace.Sheet" />
+
+        <service
+            android:name=".bluetooth.TwsSpaceService"
+            android:exported="false" />
+
+        <service
+            android:name=".settings.TwsDeviceSettingsConfigService"
+            android:exported="true"
+            android:permission="android.permission.BLUETOOTH_PRIVILEGED">
+            <intent-filter>
+                <action android:name="org.uwuaosp.twsspace.action.DEVICE_SETTINGS_CONFIG" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".settings.TwsDeviceSettingsService"
+            android:exported="true"
+            android:permission="android.permission.BLUETOOTH_PRIVILEGED">
+            <intent-filter>
+                <action android:name="org.uwuaosp.twsspace.action.DEVICE_SETTINGS_PROVIDER" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name=".bluetooth.TwsControlReconnectReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".bluetooth.BluetoothEventReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.adapter.action.STATE_CHANGED" />
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+                <action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

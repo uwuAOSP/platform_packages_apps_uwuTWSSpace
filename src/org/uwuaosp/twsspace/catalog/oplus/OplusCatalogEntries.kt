@@ -1,0 +1,108 @@
+/*
+ * SPDX-FileCopyrightText: The uwuAOSP Project
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package org.uwuaosp.twsspace.catalog.oplus
+
+import androidx.annotation.StringRes
+import org.uwuaosp.twsspace.R
+import org.uwuaosp.twsspace.protocol.oplus.CatalogModel
+
+internal data class OplusCatalogEntry(
+    val model: CatalogModel,
+    @param:StringRes val marketingNameRes: Int,
+)
+
+private infix fun CatalogModel.named(@StringRes marketingNameRes: Int) =
+    OplusCatalogEntry(this, marketingNameRes)
+
+// Model order is preserved from the original EncoDeck-derived catalog.
+internal val oplusCatalogEntries: List<OplusCatalogEntry> = listOf(
+    model050410 named R.string.model_oplus_050410,
+    model050C10 named R.string.model_oplus_050c10,
+    model050C14 named R.string.model_oplus_050c14,
+    model051014 named R.string.model_oplus_051014,
+    model060410 named R.string.model_oplus_060410,
+    model060414 named R.string.model_oplus_060414,
+    model060810 named R.string.model_oplus_060810,
+    model060814 named R.string.model_oplus_060814,
+    model060C10 named R.string.model_oplus_060c10,
+    model060C14 named R.string.model_oplus_060c14,
+    model061014 named R.string.model_oplus_061014,
+    model061410 named R.string.model_oplus_061410,
+    model061414 named R.string.model_oplus_061414,
+    model061810 named R.string.model_oplus_061810,
+    model061C10 named R.string.model_oplus_061c10,
+    model061C14 named R.string.model_oplus_061c14,
+    model062010 named R.string.model_oplus_062010,
+    model062014 named R.string.model_oplus_062014,
+    model062410 named R.string.model_oplus_062410,
+    model062414 named R.string.model_oplus_062414,
+    model062810 named R.string.model_oplus_062810,
+    model062814 named R.string.model_oplus_062814,
+    model062C14 named R.string.model_oplus_062c14,
+    model063010 named R.string.model_oplus_063010,
+    model063014 named R.string.model_oplus_063014,
+    model063410 named R.string.model_oplus_063410,
+    model063414 named R.string.model_oplus_063414,
+    model063810 named R.string.model_oplus_063810,
+    model063C10 named R.string.model_oplus_063c10,
+    model063C14 named R.string.model_oplus_063c14,
+    model064010 named R.string.model_oplus_064010,
+    model064014 named R.string.model_oplus_064014,
+    model064410 named R.string.model_oplus_064410,
+    model064414 named R.string.model_oplus_064414,
+    model064810 named R.string.model_oplus_064810,
+    model064814 named R.string.model_oplus_064814,
+    model064C10 named R.string.model_oplus_064c10,
+    model064C14 named R.string.model_oplus_064c14,
+    model065010 named R.string.model_oplus_065010,
+    model065014 named R.string.model_oplus_065014,
+    onePlusBuds4 named R.string.model_oplus_065414,
+    model065810 named R.string.model_oplus_065810,
+    model065854 named R.string.model_oplus_065854,
+    model065C10 named R.string.model_oplus_065c10,
+    model065C14 named R.string.model_oplus_065c14,
+    model066010 named R.string.model_oplus_066010,
+    model066054 named R.string.model_oplus_066054,
+    model066414 named R.string.model_oplus_066414,
+    model066810 named R.string.model_oplus_066810,
+    model066814 named R.string.model_oplus_066814,
+    model066C10 named R.string.model_oplus_066c10,
+    model067010 named R.string.model_oplus_067010,
+    model067014 named R.string.model_oplus_067014,
+    model067410 named R.string.model_oplus_067410,
+    model067414 named R.string.model_oplus_067414,
+    model067810 named R.string.model_oplus_067810,
+    model067814 named R.string.model_oplus_067814,
+    model067C10 named R.string.model_oplus_067c10,
+    model068010 named R.string.model_oplus_068010,
+    model068410 named R.string.model_oplus_068410,
+    model068414 named R.string.model_oplus_068414,
+    model068810 named R.string.model_oplus_068810,
+    model068814 named R.string.model_oplus_068814,
+    model068C10 named R.string.model_oplus_068c10,
+    model069010 named R.string.model_oplus_069010,
+    model069850 named R.string.model_oplus_069850,
+    model069C10 named R.string.model_oplus_069c10,
+    model06A010 named R.string.model_oplus_06a010,
+    model06A450 named R.string.model_oplus_06a450,
+    model06A850 named R.string.model_oplus_06a850,
+    model06AC50 named R.string.model_oplus_06ac50,
+    model06B050 named R.string.model_oplus_06b050,
+    model06B450 named R.string.model_oplus_06b450,
+    model06B810 named R.string.model_oplus_06b810,
+    encoX3s named R.string.model_oplus_06bc10,
+    encoFree4Dynaudio named R.string.model_oplus_06c010,
+    model06C410 named R.string.model_oplus_06c410,
+    model06C810 named R.string.model_oplus_06c810,
+    model06D810 named R.string.model_oplus_06d810,
+    model06E010 named R.string.model_oplus_06e010,
+    model06E410 named R.string.model_oplus_06e410,
+    model06E810 named R.string.model_oplus_06e810,
+    model06EC10 named R.string.model_oplus_06ec10,
+    model06F010 named R.string.model_oplus_06f010,
+    model06F450 named R.string.model_oplus_06f450,
+    model061814 named R.string.model_oplus_061814,
+)
