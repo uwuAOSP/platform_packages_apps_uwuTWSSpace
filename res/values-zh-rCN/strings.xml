@@ -9,6 +9,7 @@
     <string name="control_connecting">正在连接…</string>
     <string name="control_disconnected">耳机控制未连接</string>
     <string name="control_connection_summary">耳机仍可正常播放音频，但无法使用耳机控制功能。</string>
+    <string name="setting_value_unknown">无法读取当前设置</string>
     <string name="status_disconnected">未连接</string>
 
     <string name="section_noise_control">噪声控制</string>
@@ -32,6 +33,9 @@
     <string name="noise_level_adaptive_less">轻微</string>
     <string name="noise_level_adaptive_standard">标准</string>
     <string name="noise_level_adaptive_more">增强</string>
+    <string name="noise_level_normal">普通</string>
+    <string name="noise_level_anti_wind">抗风噪</string>
+    <string name="noise_level_experimental">实验性降噪</string>
 
     <string name="section_sound">音效</string>
     <string name="eq_preset_unknown">无法读取当前预设</string>
@@ -55,6 +59,18 @@
     <string name="eq_preset_number">预设 %1$d</string>
     <string name="eq_preset_apply_failed">未能确认新预设</string>
     <string name="eq_preset_title">均衡器预设</string>
+    <string name="eq_custom">自定义</string>
+    <string name="eq_custom_title">自定义均衡器</string>
+    <string name="eq_custom_summary">%1$d 个频段</string>
+    <string name="eq_custom_unknown">无法读取当前均衡器</string>
+    <string name="eq_custom_apply_failed">未能确认新均衡器</string>
+    <string name="eq_band_gain">%1$d Hz · %2$+.1f dB</string>
+    <string name="eq_apply">应用</string>
+    <string name="gain_title">耳机增益</string>
+    <string name="gain_level_number">档位 %1$d</string>
+    <string name="gain_unknown">无法读取当前增益</string>
+    <string name="gain_apply_failed">未能确认新增益</string>
+    <string name="bass_boost_title">低音增强</string>
     <string name="bass_engine_title">低音增强</string>
     <string name="bass_engine_summary">增强低频表现</string>
     <string name="spatial_audio_title">空间音频</string>
@@ -67,6 +83,13 @@
     <string name="in_ear_detection_summary">摘下耳机时自动暂停播放</string>
     <string name="gaming_mode_title">低延迟模式</string>
     <string name="gaming_mode_summary">降低游戏场景下的音频延迟</string>
+    <string name="separate_gaming_mode_title">游戏模式</string>
+    <string name="separate_gaming_mode_summary">使用耳机的游戏模式</string>
+    <string name="wind_suppression_title">抗风噪</string>
+    <string name="wind_suppression_summary">抑制风噪</string>
+    <string name="codec_ldac_summary">可用时使用 LDAC 音频</string>
+    <string name="codec_lhdc_summary">可用时使用 LHDC 音频</string>
+    <string name="codec_lc3_summary">可用时使用 LC3 音频</string>
     <string name="dual_connection_title">双设备连接</string>
     <string name="dual_connection_summary">同时保持与两台设备的连接</string>
 </resources>

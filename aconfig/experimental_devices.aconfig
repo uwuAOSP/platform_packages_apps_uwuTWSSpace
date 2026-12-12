@@ -1,0 +1,15 @@
+#
+# SPDX-FileCopyrightText: The uwuAOSP Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+package: "org.uwuaosp.twsspace.flags"
+container: "system_ext"
+
+flag {
+    name: "uwu_twsspace_experimental_devices"
+    namespace: "uwu_twsspace"
+    description: "Enable experimental MOONDROP and NiceHCK device controls"
+    bug: "0"
+    is_fixed_read_only: true
+}

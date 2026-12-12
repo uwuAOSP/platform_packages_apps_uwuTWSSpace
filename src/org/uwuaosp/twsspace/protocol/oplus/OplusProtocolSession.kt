@@ -24,8 +24,10 @@ import org.uwuaosp.twsspace.model.DeviceToggle
 import org.uwuaosp.twsspace.model.NoiseControlMode
 import org.uwuaosp.twsspace.model.SpatialAudioMode
 import org.uwuaosp.twsspace.model.TwsDeviceState
+import org.uwuaosp.twsspace.protocol.TwsProtocolSession
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Manages one live RFCOMM Oplus/HeyMelody protocol session for a connected headset.
@@ -37,9 +39,12 @@ internal class OplusProtocolSession(
     private val socket: BluetoothSocket,
     private val onStateUpdate: (TwsDeviceState) -> Unit,
     private val onDisconnected: (String) -> Unit,
-) {
+) : TwsProtocolSession {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val writeMutex = Mutex()
+    private val requestMutex = Mutex()
+    private val closed = AtomicBoolean(false)
+    private val started = AtomicBoolean(false)
     private val seqAllocator = OplusSequenceAllocator()
     private val decoder = OplusFrameDecoder()
     private val pending = ConcurrentHashMap<Int, CompletableDeferred<OplusFrame>>()
@@ -48,29 +53,14 @@ internal class OplusProtocolSession(
     private var keepAliveJob: Job? = null
 
     @Volatile
-    var currentState: TwsDeviceState = initialState(ConnectionState.CONNECTING)
+    override var currentState: TwsDeviceState = initialState(ConnectionState.CONNECTING)
         private set
 
-    private fun initialState(connState: ConnectionState): TwsDeviceState = TwsDeviceState(
-        address = address,
-        bluetoothName = bluetoothName,
-        modelId = model.modelId,
-        marketingNameRes = model.marketingNameRes,
-        brand = model.brand,
-        isNeckband = model.isNeckband,
-        connectionState = connState,
-        noiseModes = model.noiseModes,
-        eqPresets = model.eqPresets,
-        supportedSpatialModes = model.spatialModes,
-        hasSpatialV2 = model.spatialModes.contains(SpatialAudioMode.HEAD_TRACKING),
-        supportsBassEngine = model.supportsBassEngine,
-        supportsInEarDetection = model.supportsInEarDetection,
-        supportsGamingMode = model.supportsGamingMode,
-        supportsDualConnection = model.supportsDualConnection,
-        supportsFindEarbuds = model.supportsFindEarbuds,
-    )
+    private fun initialState(connState: ConnectionState): TwsDeviceState =
+        model.initialState(address, bluetoothName).copy(connectionState = connState)
 
-    fun start() {
+    override fun start() {
+        if (closed.get() || !started.compareAndSet(false, true)) return
         updateState { it.copy(connectionState = ConnectionState.CONNECTING) }
         readJob = scope.launch {
             readLoop()
@@ -278,13 +268,13 @@ internal class OplusProtocolSession(
         }
     }
 
-    suspend fun setNoiseMode(mode: NoiseControlMode) {
+    override suspend fun setNoiseMode(mode: NoiseControlMode) {
         val option = model.noiseModes.firstOrNull { it.mode == mode } ?: return
         val targetIndex = model.noiseModeParents[mode] ?: option.setIndex
         setNoiseIndex(targetIndex)
     }
 
-    suspend fun setNoiseIndex(setIndex: Int) {
+    override suspend fun setNoiseIndex(setIndex: Int) {
         if (setIndex !in 0..31 ||
             (setIndex !in model.noiseModeParents.values && model.noiseModes.none {
                 it.setIndex == setIndex
@@ -306,7 +296,7 @@ internal class OplusProtocolSession(
         }
     }
 
-    suspend fun setEqualizer(presetIndex: Int) {
+    override suspend fun setEqualizer(presetIndex: Int) {
         if (model.eqPresets.none { it.protocolIndex == presetIndex }) return
         val resp = sendRequest(
             OplusCommand.SET_EQUALIZER,
@@ -318,22 +308,33 @@ internal class OplusProtocolSession(
         }
     }
 
-    suspend fun setSpatialMode(mode: SpatialAudioMode) {
+    override suspend fun setSpatialMode(mode: SpatialAudioMode) {
         if (currentState.hasSpatialV2) {
             val resp = sendRequest(
                 OplusCommand.SET_SPATIAL_AUDIO,
-                byteArrayOf(mode.wireValue.toByte()),
+                byteArrayOf(mode.oplusValue.toByte()),
                 sequence = OplusSequenceAllocator.FIXED_SET,
             )
             if (resp != null && OplusParsers.isAckOk(resp, OplusCommand.SET_SPATIAL_AUDIO)) {
                 updateState { it.copy(currentSpatialMode = mode) }
             }
         } else {
-            setFeatureToggle(DeviceToggle.SPATIAL_V1.featureId, mode != SpatialAudioMode.OFF)
+            setFeatureToggle(OplusFeatureIds.SPATIAL_V1, mode != SpatialAudioMode.OFF)
         }
     }
 
-    suspend fun setFeatureToggle(featureId: Int, enabled: Boolean) {
+    override suspend fun setFeature(toggle: DeviceToggle, enabled: Boolean) {
+        val id = when (toggle) {
+            DeviceToggle.IN_EAR_DETECTION -> OplusFeatureIds.IN_EAR_DETECTION
+            DeviceToggle.DUAL_CONNECTION -> OplusFeatureIds.DUAL_CONNECTION
+            DeviceToggle.BASS_ENGINE -> OplusFeatureIds.BASS_ENGINE
+            DeviceToggle.GAMING_MODE -> return setGamingMode(enabled)
+            else -> return
+        }
+        setFeatureToggle(id, enabled)
+    }
+
+    private suspend fun setFeatureToggle(featureId: Int, enabled: Boolean) {
         val value = if (enabled) 0x01 else 0x00
         val resp = sendRequest(
             OplusCommand.SET_FEATURE,
@@ -345,14 +346,14 @@ internal class OplusProtocolSession(
         }
     }
 
-    suspend fun setGamingMode(enabled: Boolean) {
+    override suspend fun setGamingMode(enabled: Boolean) {
         setFeatureToggle(model.gamingFeatureId, enabled)
-        if (model.gamingFeatureId == DeviceToggle.GAMING_MASTER.featureId) {
-            setFeatureToggle(DeviceToggle.GAMING_MODE.featureId, enabled)
+        if (model.gamingFeatureId == OplusFeatureIds.GAMING_MASTER) {
+            setFeatureToggle(OplusFeatureIds.GAMING_MODE, enabled)
         }
     }
 
-    suspend fun setFindEarbuds(ringing: Boolean) {
+    override suspend fun setFindEarbuds(ringing: Boolean) {
         val payload = if (ringing) byteArrayOf(0x01, 0x01) else byteArrayOf(0x00, 0x00)
         val resp = sendRequest(
             OplusCommand.FIND_EARBUDS,
@@ -382,16 +383,16 @@ internal class OplusProtocolSession(
             for (fv in values) {
                 val enabled = fv.value != 0
                 when (fv.featureId) {
-                    DeviceToggle.IN_EAR_DETECTION.featureId ->
+                    OplusFeatureIds.IN_EAR_DETECTION ->
                         next = next.copy(inEarDetectionEnabled = enabled)
-                    DeviceToggle.GAMING_MODE.featureId,
-                    DeviceToggle.GAMING_MASTER.featureId ->
+                    OplusFeatureIds.GAMING_MODE,
+                    OplusFeatureIds.GAMING_MASTER ->
                         next = next.copy(gamingModeEnabled = enabled)
-                    DeviceToggle.DUAL_CONNECTION.featureId ->
+                    OplusFeatureIds.DUAL_CONNECTION ->
                         next = next.copy(dualConnectionEnabled = enabled)
-                    DeviceToggle.BASS_ENGINE.featureId ->
+                    OplusFeatureIds.BASS_ENGINE ->
                         next = next.copy(bassEngineEnabled = enabled)
-                    DeviceToggle.SPATIAL_V1.featureId ->
+                    OplusFeatureIds.SPATIAL_V1 ->
                         if (!next.hasSpatialV2) {
                             next = next.copy(
                                 currentSpatialMode = if (enabled) SpatialAudioMode.FIXED else SpatialAudioMode.OFF,
@@ -408,21 +409,22 @@ internal class OplusProtocolSession(
         payload: ByteArray,
         sequence: Byte = seqAllocator.next(),
         timeoutMs: Long = 3000L,
-    ): OplusFrame? {
+    ): OplusFrame? = requestMutex.withLock {
+        if (closed.get()) return@withLock null
         val deferred = CompletableDeferred<OplusFrame>()
         val key = correlationKey(command, sequence)
         pending[key] = deferred
         val frame = OplusFrame(command, sequence, payload)
-        if (!writeFrame(frame)) {
-            pending.remove(key)
-            return null
+        try {
+            if (!writeFrame(frame)) return@withLock null
+            withTimeoutOrNull(timeoutMs) { deferred.await() }
+        } finally {
+            pending.remove(key, deferred)
         }
-        val result = withTimeoutOrNull(timeoutMs) { deferred.await() }
-        pending.remove(key)
-        return result
     }
 
     private suspend fun writeFrame(frame: OplusFrame): Boolean = writeMutex.withLock {
+        if (closed.get()) return@withLock false
         try {
             val out = socket.outputStream
             for (chunk in frame.encodeLinkFrames()) {
@@ -441,15 +443,14 @@ internal class OplusProtocolSession(
 
     @Synchronized
     private fun updateState(transform: (TwsDeviceState) -> TwsDeviceState) {
+        if (closed.get()) return
         val updated = transform(currentState)
         currentState = updated
         onStateUpdate(updated)
     }
 
-    fun close() {
-        if (currentState.connectionState != ConnectionState.DISCONNECTED) {
-            updateState { it.copy(connectionState = ConnectionState.DISCONNECTED) }
-        }
+    override fun close() {
+        if (!closed.compareAndSet(false, true)) return
         pending.values.forEach { it.cancel() }
         pending.clear()
         keepAliveJob?.cancel()

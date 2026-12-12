@@ -172,11 +172,11 @@ internal object OplusParsers {
         if (frame.command == OplusCommand.responseOf(OplusCommand.QUERY_SPATIAL_TYPE)) {
             if (p.size < 2 || (p[0].toInt() and 0xFF) != STATUS_OK) return null
             val v = p[1].toInt() and 0xFF
-            return if (v <= 2) SpatialAudioMode.fromWire(v) else null
+            return oplusSpatialMode(v)
         }
         if (frame.command == OplusCommand.SPATIAL_AUDIO_NOTIFICATION && p.isNotEmpty()) {
             val v = p[0].toInt() and 0xFF
-            return if (v <= 2) SpatialAudioMode.fromWire(v) else null
+            return oplusSpatialMode(v)
         }
         return null
     }

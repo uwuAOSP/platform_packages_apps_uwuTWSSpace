@@ -5,13 +5,19 @@
 
 package org.uwuaosp.twsspace.protocol.oplus
 
+import android.bluetooth.BluetoothSocket
 import androidx.annotation.StringRes
 import org.uwuaosp.twsspace.R
 import org.uwuaosp.twsspace.catalog.oplus.oplusCatalogEntries
+import org.uwuaosp.twsspace.model.DeviceForm
 import org.uwuaosp.twsspace.model.EqPreset
 import org.uwuaosp.twsspace.model.NoiseControlMode
 import org.uwuaosp.twsspace.model.NoiseOption
 import org.uwuaosp.twsspace.model.SpatialAudioMode
+import org.uwuaosp.twsspace.model.TwsDeviceState
+import org.uwuaosp.twsspace.protocol.RfcommConfig
+import org.uwuaosp.twsspace.protocol.TwsDeviceProfile
+import org.uwuaosp.twsspace.protocol.TwsProtocolSession
 import java.util.UUID
 
 internal data class CatalogNoiseNode(
@@ -69,7 +75,37 @@ internal data class OplusModelDefinition(
     val supportsDualConnection: Boolean,
     val supportsBassEngine: Boolean,
     val supportsFindEarbuds: Boolean,
-)
+) : TwsDeviceProfile {
+    override val transport: RfcommConfig
+        get() = RfcommConfig(serviceUuids)
+
+    override fun initialState(address: String, bluetoothName: String) = TwsDeviceState(
+        address = address,
+        bluetoothName = bluetoothName,
+        modelId = modelId,
+        marketingNameRes = marketingNameRes,
+        brand = brand,
+        form = if (isNeckband) DeviceForm.NECKBAND else DeviceForm.EARBUDS,
+        noiseModes = noiseModes,
+        eqPresets = eqPresets,
+        supportedSpatialModes = spatialModes,
+        hasSpatialV2 = SpatialAudioMode.HEAD_TRACKING in spatialModes,
+        supportsBassEngine = supportsBassEngine,
+        supportsInEarDetection = supportsInEarDetection,
+        supportsGamingMode = supportsGamingMode,
+        supportsDualConnection = supportsDualConnection,
+        supportsFindEarbuds = supportsFindEarbuds,
+    )
+
+    override fun createSession(
+        initialState: TwsDeviceState,
+        socket: BluetoothSocket,
+        onStateUpdate: (TwsDeviceState) -> Unit,
+        onDisconnected: (String) -> Unit,
+    ): TwsProtocolSession = OplusProtocolSession(
+        initialState.address, initialState.bluetoothName, this, socket, onStateUpdate, onDisconnected,
+    )
+}
 
 internal object OplusServiceUuids {
     val PRIMARY: UUID = UUID.fromString("00001107-D102-11E1-9B23-00025B00A5A5")
@@ -98,7 +134,7 @@ internal object OplusCatalog {
     private fun toDefinition(model: CatalogModel, @StringRes marketingNameRes: Int): OplusModelDefinition {
         val (noiseModes, noiseParents) = buildNoise(model)
         val eqPresets = buildEqualizer(model)
-        val spatialTypes = model.intList("spatialTypes").map { SpatialAudioMode.fromWire(it) }.distinct()
+        val spatialTypes = model.intList("spatialTypes").mapNotNull(::oplusSpatialMode).distinct()
         val hasGameMaster = model.gameSoundTypes.isNotEmpty()
         val hasGameMode = hasGameMaster || model.flag("gameMode") == 1 || model.lists.containsKey("gameModeList")
 

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: The uwuAOSP Project
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="model_nicehck_yuandao">NiceHCK / YUANDAO</string>
+    <string name="model_moondrop_edge">MOONDROP EDGE</string>
+    <string name="model_moondrop_edge2">MOONDROP EDGE 2</string>
+    <string name="model_moondrop_space_travel">MOONDROP SPACE TRAVEL</string>
+    <string name="model_moondrop_space_travel2">MOONDROP SPACE TRAVEL 2</string>
+    <string name="model_moondrop_space_travel2_ultra">MOONDROP SPACE TRAVEL 2 ULTRA</string>
+    <string name="model_moondrop_golden_ages">MOONDROP GOLDEN AGES</string>
+    <string name="model_moondrop_golden_ages2">MOONDROP GOLDEN AGES 2</string>
+    <string name="model_moondrop_pudding">MOONDROP PUDDING</string>
+    <string name="model_moondrop_robin">MOONDROP ROBIN</string>
+    <string name="model_moondrop_nekocake">MOONDROP NEKOCAKE</string>
+    <string name="model_moondrop_ucts">MOONDROP U.C.T.S.</string>
+    <string name="model_moondrop_moca">MOONDROP MOCA</string>
+    <string name="model_moondrop_pill">MOONDROP MUSIC PILL</string>
+    <string name="model_moondrop_ultrasonic">MOONDROP ULTRASONIC</string>
+    <string name="model_moondrop_alice">MOONDROP ALICE</string>
+    <string name="model_moondrop_sparks">MOONDROP SPARKS</string>
+    <string name="model_moondrop_voyager">MOONDROP VOYAGER</string>
+    <string name="model_moondrop_littlewhite">MOONDROP littlewhite</string>
+</resources>

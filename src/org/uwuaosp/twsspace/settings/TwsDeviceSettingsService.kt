@@ -51,17 +51,25 @@ import org.uwuaosp.twsspace.R
 import org.uwuaosp.twsspace.bluetooth.TwsControlReconnectReceiver
 import org.uwuaosp.twsspace.bluetooth.TwsDeviceManager
 import org.uwuaosp.twsspace.model.ConnectionState
+import org.uwuaosp.twsspace.model.DeviceToggle
 import org.uwuaosp.twsspace.model.NoiseControlMode
 import org.uwuaosp.twsspace.model.SpatialAudioMode
 import org.uwuaosp.twsspace.model.TwsDeviceState
 import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_BASS
 import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_CONTROL_CONNECTING
+import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_CUSTOM_EQ
 import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_DUAL
 import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_EQ
 import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_GAMING
+import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_GAIN
 import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_IN_EAR
+import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_LDAC
+import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_LHDC
+import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_LC3
+import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_LOW_LATENCY
 import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_RECONNECT
 import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_SPATIAL
+import org.uwuaosp.twsspace.settings.TwsDeviceSettingsConfigService.Companion.SETTING_ID_WIND
 import org.uwuaosp.twsspace.ui.TwsOptionSheetActivity
 import org.uwuaosp.twsspace.ui.TwsOptionSheet
 import org.uwuaosp.twsspace.ui.label
@@ -126,7 +134,7 @@ class TwsDeviceSettingsService : Service() {
             val job = if (state?.connectionState == ConnectionState.CONNECTED) {
                 val choice = (params.preferenceState as? MultiTogglePreferenceState)?.state
                 val checked = (params.preferenceState as? ActionSwitchPreferenceState)?.checked
-                when (val id = params.settingId) {
+                when (params.settingId) {
                     SETTING_ID_SPATIAL -> choice?.let { state.supportedSpatialModes.getOrNull(it) }
                         ?.takeIf { state.currentSpatialMode in state.supportedSpatialModes }
                         ?.let { TwsDeviceManager.setSpatialMode(address, it) }
@@ -138,6 +146,16 @@ class TwsDeviceSettingsService : Service() {
                         ?.let { TwsDeviceManager.setDualConnection(address, it) }
                     SETTING_ID_BASS -> checked?.takeIf { state.supportsBassEngine && state.bassEngineEnabled != null }
                         ?.let { TwsDeviceManager.setBassEngine(address, it) }
+                    SETTING_ID_LOW_LATENCY -> checked?.takeIf { state.supportsLowLatency && state.lowLatencyEnabled != null }
+                        ?.let { TwsDeviceManager.setFeature(address, DeviceToggle.LOW_LATENCY, it) }
+                    SETTING_ID_WIND -> checked?.takeIf { state.supportsWindSuppression && state.windSuppressionEnabled != null }
+                        ?.let { TwsDeviceManager.setFeature(address, DeviceToggle.WIND_SUPPRESSION, it) }
+                    SETTING_ID_LDAC -> checked?.takeIf { state.ldacEnabled != null }
+                        ?.let { TwsDeviceManager.setFeature(address, DeviceToggle.LDAC, it) }
+                    SETTING_ID_LHDC -> checked?.takeIf { state.lhdcEnabled != null }
+                        ?.let { TwsDeviceManager.setFeature(address, DeviceToggle.LHDC, it) }
+                    SETTING_ID_LC3 -> checked?.takeIf { state.lc3Enabled != null }
+                        ?.let { TwsDeviceManager.setFeature(address, DeviceToggle.LC3, it) }
                     else -> null
                 }
             } else null
@@ -241,6 +259,14 @@ class TwsDeviceSettingsService : Service() {
             add(sheetEntry(SETTING_ID_EQ, TwsOptionSheet.EQUALIZER, state,
                 preset?.label(this@TwsDeviceSettingsService)))
         }
+        state.customEqualizer?.let { curve ->
+            add(sheetEntry(SETTING_ID_CUSTOM_EQ, TwsOptionSheet.CUSTOM_EQUALIZER, state,
+                getString(R.string.eq_custom_summary, curve.bands.size)))
+        }
+        if (state.gainLevels.isNotEmpty()) {
+            add(sheetEntry(SETTING_ID_GAIN, TwsOptionSheet.GAIN, state,
+                state.gainLevel?.let { getString(R.string.gain_level_number, it + 1) }))
+        }
         if (state.supportedSpatialModes.isNotEmpty()) {
             add(segments(SETTING_ID_SPATIAL, R.string.spatial_audio_title,
                 state.supportedSpatialModes.map { mode ->
@@ -252,14 +278,27 @@ class TwsDeviceSettingsService : Service() {
                 }, state.supportedSpatialModes.indexOf(state.currentSpatialMode),
                 connected && state.currentSpatialMode != null))
         }
-        if (state.supportsBassEngine) add(switch(SETTING_ID_BASS, R.string.bass_engine_title,
+        if (state.supportsBassEngine) add(switch(SETTING_ID_BASS,
+            if (state.modelId.startsWith("moondrop-")) R.string.bass_boost_title else R.string.bass_engine_title,
             R.string.bass_engine_summary, state.bassEngineEnabled, connected))
         if (state.supportsInEarDetection) add(switch(SETTING_ID_IN_EAR, R.string.in_ear_detection_title,
             R.string.in_ear_detection_summary, state.inEarDetectionEnabled, connected, iconInEar))
-        if (state.supportsGamingMode) add(switch(SETTING_ID_GAMING, R.string.gaming_mode_title,
-            R.string.gaming_mode_summary, state.gamingModeEnabled, connected, iconLowLatency))
+        if (state.supportsGamingMode) add(switch(SETTING_ID_GAMING,
+            if (state.separateGamingMode) R.string.separate_gaming_mode_title else R.string.gaming_mode_title,
+            if (state.separateGamingMode) R.string.separate_gaming_mode_summary else R.string.gaming_mode_summary,
+            state.gamingModeEnabled, connected, iconLowLatency))
+        if (state.supportsLowLatency) add(switch(SETTING_ID_LOW_LATENCY, R.string.gaming_mode_title,
+            R.string.gaming_mode_summary, state.lowLatencyEnabled, connected, iconLowLatency))
+        if (state.supportsWindSuppression) add(switch(SETTING_ID_WIND, R.string.wind_suppression_title,
+            R.string.wind_suppression_summary, state.windSuppressionEnabled, connected))
         if (state.supportsDualConnection) add(switch(SETTING_ID_DUAL, R.string.dual_connection_title,
             R.string.dual_connection_summary, state.dualConnectionEnabled, connected, iconDualConnection))
+        if (state.ldacEnabled != null) add(switch(SETTING_ID_LDAC, R.string.codec_ldac,
+            R.string.codec_ldac_summary, state.ldacEnabled, connected))
+        if (state.lhdcEnabled != null) add(switch(SETTING_ID_LHDC, R.string.codec_lhdc,
+            R.string.codec_lhdc_summary, state.lhdcEnabled, connected))
+        if (state.lc3Enabled != null) add(switch(SETTING_ID_LC3, R.string.codec_lc3,
+            R.string.codec_lc3_summary, state.lc3Enabled, connected))
     }
 
     private fun reconnectEntry(state: TwsDeviceState): DeviceSetting {
@@ -326,7 +365,7 @@ class TwsDeviceSettingsService : Service() {
         DeviceSetting.Builder().setSettingId(id).setPreference(
             ActionSwitchPreference.Builder()
                 .setTitle(getString(title))
-                .setSummary(getString(summary))
+                .setSummary(getString(if (checked == null) R.string.setting_value_unknown else summary))
                 .setIcon(icon)
                 .setHasSwitch(true)
                 .setChecked(checked == true)

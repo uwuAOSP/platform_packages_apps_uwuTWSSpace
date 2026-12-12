@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: The uwuAOSP Project
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="model_nicehck_yuandao">原道 / NiceHCK</string>
+    <string name="model_moondrop_edge">水月雨 羽翼 EDGE</string>
+    <string name="model_moondrop_edge2">水月雨 羽翼 EDGE 2</string>
+    <string name="model_moondrop_space_travel">水月雨 太空漫游</string>
+    <string name="model_moondrop_space_travel2">水月雨 太空漫游 2</string>
+    <string name="model_moondrop_space_travel2_ultra">水月雨 太空漫游 2 ULTRA</string>
+    <string name="model_moondrop_golden_ages">水月雨 梦回</string>
+    <string name="model_moondrop_golden_ages2">水月雨 梦回 2</string>
+    <string name="model_moondrop_pudding">水月雨 布丁</string>
+    <string name="model_moondrop_robin">水月雨 知更鸟</string>
+    <string name="model_moondrop_nekocake">水月雨 猫饼</string>
+    <string name="model_moondrop_ucts">水月雨 U.C.T.S.</string>
+    <string name="model_moondrop_moca">水月雨 猫咖</string>
+    <string name="model_moondrop_pill">水月雨 音乐胶囊</string>
+    <string name="model_moondrop_ultrasonic">水月雨 超声波</string>
+    <string name="model_moondrop_alice">水月雨 爱丽丝</string>
+    <string name="model_moondrop_sparks">水月雨 火花</string>
+    <string name="model_moondrop_voyager">水月雨 旅行者</string>
+    <string name="model_moondrop_littlewhite">水月雨 littlewhite</string>
+</resources>

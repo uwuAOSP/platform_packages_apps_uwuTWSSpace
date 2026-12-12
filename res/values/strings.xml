@@ -8,9 +8,10 @@
 
     <string name="status_disconnected">Disconnected</string>
     <string name="control_reconnect">Reconnect</string>
-    <string name="control_connecting">Connecting earbud controls…</string>
-    <string name="control_disconnected">Earbud controls are disconnected</string>
-    <string name="control_connection_summary">Audio playback still works, but earbud controls are unavailable.</string>
+    <string name="control_connecting">Connecting headphone controls…</string>
+    <string name="control_disconnected">Headphone controls are disconnected</string>
+    <string name="control_connection_summary">Audio playback still works, but headphone controls are unavailable.</string>
+    <string name="setting_value_unknown">Current setting unavailable</string>
 
     <string name="section_noise_control">Noise control</string>
     <string name="noise_off">Off</string>
@@ -33,6 +34,9 @@
     <string name="noise_level_adaptive_less">Less noise</string>
     <string name="noise_level_adaptive_standard">Standard</string>
     <string name="noise_level_adaptive_more">More noise</string>
+    <string name="noise_level_normal">Normal</string>
+    <string name="noise_level_anti_wind">Wind reduction</string>
+    <string name="noise_level_experimental">Experimental</string>
 
     <string name="section_sound">Sound</string>
     <string name="eq_preset_title">Equalizer preset</string>
@@ -58,6 +62,18 @@
     <string name="eq_preset_number">Preset %1$d</string>
     <string name="eq_preset_unknown">Current preset unavailable</string>
     <string name="eq_preset_apply_failed">Couldn’t confirm the new preset</string>
+    <string name="eq_custom">Custom</string>
+    <string name="eq_custom_title">Custom equalizer</string>
+    <string name="eq_custom_summary">%1$d bands</string>
+    <string name="eq_custom_unknown">Current equalizer unavailable</string>
+    <string name="eq_custom_apply_failed">Couldn’t confirm the new equalizer</string>
+    <string name="eq_band_gain">%1$d Hz · %2$+.1f dB</string>
+    <string name="eq_apply">Apply</string>
+    <string name="gain_title">Headphone gain</string>
+    <string name="gain_level_number">Level %1$d</string>
+    <string name="gain_unknown">Current gain unavailable</string>
+    <string name="gain_apply_failed">Couldn’t confirm the new gain</string>
+    <string name="bass_boost_title">Bass boost</string>
     <string name="bass_engine_title">BassWave</string>
     <string name="bass_engine_summary">Enhance low-frequency response</string>
     <string name="spatial_audio_title">Spatial audio</string>
@@ -70,6 +86,16 @@
     <string name="in_ear_detection_summary">Pause audio when an earbud is removed</string>
     <string name="gaming_mode_title">Low-latency mode</string>
     <string name="gaming_mode_summary">Reduce audio delay during gaming</string>
+    <string name="separate_gaming_mode_title">Gaming mode</string>
+    <string name="separate_gaming_mode_summary">Use the headphones’ gaming mode</string>
+    <string name="wind_suppression_title">Wind reduction</string>
+    <string name="wind_suppression_summary">Reduce wind noise</string>
+    <string name="codec_ldac" translatable="false">LDAC</string>
+    <string name="codec_lhdc" translatable="false">LHDC</string>
+    <string name="codec_lc3" translatable="false">LC3</string>
+    <string name="codec_ldac_summary">Use LDAC audio when available</string>
+    <string name="codec_lhdc_summary">Use LHDC audio when available</string>
+    <string name="codec_lc3_summary">Use LC3 audio when available</string>
     <string name="dual_connection_title">Dual connection</string>
     <string name="dual_connection_summary">Stay connected to two devices at once</string>
 </resources>

@@ -3,6 +3,21 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+package {
+    default_applicable_licenses: ["uwuTWSSpace_license"],
+}
+
+license {
+    name: "uwuTWSSpace_license",
+    visibility: [":__subpackages__"],
+    license_kinds: [
+        "SPDX-license-identifier-GPL-3.0-only",
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-MIT",
+    ],
+    license_text: ["LICENSE", "NOTICE"],
+}
+
 android_app {
     name: "uwuTWSSpace",
 
@@ -37,6 +52,7 @@ android_app {
         "kotlinx_coroutines_android",
         "SettingsLib",
         "uwuComposeSettingsLib",
+        "uwu_twsspace_flags_lib",
     ],
 
     kotlincflags: ["-Xjvm-default=all"],
@@ -46,6 +62,18 @@ android_app {
         proguard_flags_files: ["proguard-rules.pro"],
         shrink_resources: true,
     },
+}
+
+aconfig_declarations {
+    name: "uwu_twsspace_flags",
+    package: "org.uwuaosp.twsspace.flags",
+    container: "system_ext",
+    srcs: ["aconfig/*.aconfig"],
+}
+
+java_aconfig_library {
+    name: "uwu_twsspace_flags_lib",
+    aconfig_declarations: "uwu_twsspace_flags",
 }
 
 prebuilt_etc {

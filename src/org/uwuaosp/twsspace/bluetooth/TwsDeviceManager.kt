@@ -5,15 +5,22 @@
 
 package org.uwuaosp.twsspace.bluetooth
 
-import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,22 +31,24 @@ import org.uwuaosp.twsspace.model.DeviceToggle
 import org.uwuaosp.twsspace.model.NoiseControlMode
 import org.uwuaosp.twsspace.model.SpatialAudioMode
 import org.uwuaosp.twsspace.model.TwsDeviceState
-import org.uwuaosp.twsspace.protocol.oplus.OplusCatalog
-import org.uwuaosp.twsspace.protocol.oplus.OplusModelDefinition
-import org.uwuaosp.twsspace.protocol.oplus.OplusProtocolSession
+import org.uwuaosp.twsspace.protocol.RfcommConfig
+import org.uwuaosp.twsspace.protocol.TwsDeviceCatalog
+import org.uwuaosp.twsspace.protocol.TwsDeviceProfile
+import org.uwuaosp.twsspace.protocol.TwsProtocolSession
 import java.io.IOException
-import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Central state & session manager for all supported OPPO & OnePlus Bluetooth devices.
+ * Central state and session manager for supported Bluetooth audio devices.
  */
 object TwsDeviceManager {
     private const val TAG = "TwsDeviceManager"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val sessions = ConcurrentHashMap<String, OplusProtocolSession>()
-    private val connecting = ConcurrentHashMap.newKeySet<String>()
+    private val sessions = ConcurrentHashMap<String, TwsProtocolSession>()
+    private val connectionLock = Any()
+    private val connectionJobs = ConcurrentHashMap<String, Job>()
+    private val connectingSockets = ConcurrentHashMap<String, BluetoothSocket>()
 
     private val _devices = MutableStateFlow<Map<String, TwsDeviceState>>(emptyMap())
     val devices: StateFlow<Map<String, TwsDeviceState>> = _devices.asStateFlow()
@@ -68,7 +77,11 @@ object TwsDeviceManager {
         val supportedMap = LinkedHashMap<String, TwsDeviceState>()
         val toConnect = mutableListOf<BluetoothDevice>()
         for (device in bonded) {
-            val def = resolveModel(device) ?: continue
+            val def = resolveModel(device)
+            if (def == null) {
+                MetadataHelper.unregisterSettingsProvider(device)
+                continue
+            }
             MetadataHelper.registerSettingsProvider(device)
             val existing = _devices.value[device.address]
             val bluetoothConnected = isDeviceConnected(device)
@@ -78,12 +91,28 @@ object TwsDeviceManager {
                 toConnect.add(device)
             }
         }
-        _devices.value = supportedMap
+        synchronized(connectionLock) {
+            (sessions.keys + connectionJobs.keys).filter { it !in supportedMap }.forEach { address ->
+                connectionJobs.remove(address)?.cancel()
+                connectingSockets.remove(address)?.let(::closeSocket)
+                sessions.remove(address)?.close()
+            }
+            _devices.update { map ->
+                supportedMap.mapValues { (address, state) ->
+                    (map[address] ?: state).copy(bluetoothConnected = state.bluetoothConnected)
+                }
+            }
+        }
         toConnect.forEach(::connectDevice)
     }
 
     fun onDeviceConnected(device: BluetoothDevice) {
-        val def = resolveModel(device) ?: return
+        if (device.bondState != BluetoothDevice.BOND_BONDED) return
+        val def = resolveModel(device)
+        if (def == null) {
+            MetadataHelper.unregisterSettingsProvider(device)
+            return
+        }
         MetadataHelper.registerSettingsProvider(device)
         updateDeviceState(device.address) { current ->
             (current ?: initialDisconnectedState(device, def)).copy(bluetoothConnected = true)
@@ -92,25 +121,33 @@ object TwsDeviceManager {
     }
 
     fun onDeviceDisconnected(address: String) {
-        sessions.remove(address)?.close()
-        connecting.remove(address)
-        _devices.update { map ->
-            val current = map[address] ?: return@update map
-            map + (address to current.copy(
-                bluetoothConnected = false,
-                connectionState = ConnectionState.DISCONNECTED,
-            ))
+        synchronized(connectionLock) {
+            connectionJobs.remove(address)?.cancel()
+            connectingSockets.remove(address)?.let(::closeSocket)
+            sessions.remove(address)?.close()
+            _devices.update { map ->
+                val current = map[address] ?: return@update map
+                map + (address to current.copy(
+                    bluetoothConnected = false,
+                    connectionState = ConnectionState.DISCONNECTED,
+                ))
+            }
         }
     }
 
     fun onBluetoothOff() {
-        sessions.keys.toList().forEach { addr ->
-            sessions.remove(addr)?.close()
-        }
-        connecting.clear()
-        _devices.update { map ->
-            map.mapValues { (_, state) ->
-                state.copy(bluetoothConnected = false, connectionState = ConnectionState.DISCONNECTED)
+        synchronized(connectionLock) {
+            connectionJobs.values.forEach { it.cancel() }
+            connectionJobs.clear()
+            connectingSockets.values.forEach(::closeSocket)
+            connectingSockets.clear()
+            sessions.keys.toList().forEach { addr ->
+                sessions.remove(addr)?.close()
+            }
+            _devices.update { map ->
+                map.mapValues { (_, state) ->
+                    state.copy(bluetoothConnected = false, connectionState = ConnectionState.DISCONNECTED)
+                }
             }
         }
     }
@@ -132,74 +169,150 @@ object TwsDeviceManager {
         val ctx = appContext ?: return
         val address = device.address
         val def = resolveModel(device) ?: return
-        if (sessions.containsKey(address) || !connecting.add(address)) return
-
-        scope.launch {
+        val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
-                updateDeviceState(address) {
-                    (it ?: initialDisconnectedState(device, def)).copy(
-                        bluetoothConnected = true,
-                        connectionState = ConnectionState.CONNECTING,
-                    )
-                }
-                val socket = openRfcommSocket(device, def.serviceUuids)
-                if (socket == null) {
-                    Log.w(TAG, "Could not open RFCOMM socket to $address")
+                synchronized(connectionLock) {
+                    coroutineContext.ensureActive()
                     updateDeviceState(address) {
                         (it ?: initialDisconnectedState(device, def)).copy(
-                            connectionState = ConnectionState.DISCONNECTED,
+                            bluetoothConnected = true,
+                            connectionState = ConnectionState.CONNECTING,
                         )
+                    }
+                }
+                val socket = openRfcommSocket(device, def.transport)
+                currentCoroutineContext().ensureActive()
+                if (socket == null) {
+                    Log.w(TAG, "Could not open RFCOMM socket to $address")
+                    synchronized(connectionLock) {
+                        if (connectionJobs[address] === coroutineContext.job && isActive) {
+                            updateDeviceState(address) {
+                                (it ?: initialDisconnectedState(device, def)).copy(
+                                    connectionState = ConnectionState.DISCONNECTED,
+                                )
+                            }
+                        }
                     }
                     return@launch
                 }
 
-                val session = OplusProtocolSession(
-                    address = address,
-                    bluetoothName = safeName(device),
-                    model = def,
+                lateinit var session: TwsProtocolSession
+                session = def.createSession(
+                    initialState = def.initialState(address, safeName(device)),
                     socket = socket,
-                    onStateUpdate = { newState ->
-                        _devices.update { map ->
-                            val current = map[address] ?: return@update map
-                            map + (address to newState.copy(bluetoothConnected = current.bluetoothConnected))
+                    onStateUpdate = stateUpdate@{ newState ->
+                        synchronized(connectionLock) {
+                            if (sessions[address] !== session) return@stateUpdate
+                            _devices.update { map ->
+                                val current = map[address] ?: return@update map
+                                map + (address to newState.copy(bluetoothConnected = current.bluetoothConnected))
+                            }
+                            MetadataHelper.updateDeviceMetadata(ctx, device, newState)
                         }
-                        MetadataHelper.updateDeviceMetadata(ctx, device, newState)
                     },
-                    onDisconnected = { addr ->
-                        sessions.remove(addr)
-                        _devices.update { map ->
-                            val cur = map[addr] ?: return@update map
-                            map + (addr to cur.copy(connectionState = ConnectionState.DISCONNECTED))
+                    onDisconnected = disconnected@{ addr ->
+                        synchronized(connectionLock) {
+                            if (!sessions.remove(addr, session)) return@disconnected
+                            _devices.update { map ->
+                                val cur = map[addr] ?: return@update map
+                                map + (addr to cur.copy(connectionState = ConnectionState.DISCONNECTED))
+                            }
                         }
                     },
                 )
-                sessions[address] = session
-                session.start()
+                synchronized(connectionLock) {
+                    connectingSockets.remove(address, socket)
+                    if (!isActive || !isDeviceConnected(device)) {
+                        session.close()
+                        if (connectionJobs[address] === coroutineContext.job) {
+                            updateDeviceState(address) {
+                                (it ?: initialDisconnectedState(device, def)).copy(
+                                    connectionState = ConnectionState.DISCONNECTED,
+                                )
+                            }
+                        }
+                    } else {
+                        sessions[address] = session
+                        session.start()
+                    }
+                }
             } finally {
-                connecting.remove(address)
+                synchronized(connectionLock) {
+                    if (connectionJobs.remove(address, coroutineContext.job)) {
+                        connectingSockets.remove(address)?.let(::closeSocket)
+                    }
+                }
             }
+        }
+        synchronized(connectionLock) {
+            if (sessions.containsKey(address) || connectionJobs.putIfAbsent(address, job) != null) {
+                job.cancel()
+                return
+            }
+            job.start()
         }
     }
 
-    private fun openRfcommSocket(device: BluetoothDevice, uuids: List<UUID>): BluetoothSocket? {
-        for (uuid in uuids) {
+    private suspend fun openRfcommSocket(device: BluetoothDevice, config: RfcommConfig): BluetoothSocket? {
+        val factories: List<() -> BluetoothSocket> = config.serviceUuids.map { uuid ->
+            {
+                if (config.insecure) device.createInsecureRfcommSocketToServiceRecord(uuid)
+                else device.createRfcommSocketToServiceRecord(uuid)
+            }
+        } + listOfNotNull(config.channel?.let { channel ->
+            { createChannelSocket(device, channel, config.insecure) }
+        })
+        for (createSocket in factories) {
             var socket: BluetoothSocket? = null
+            var timeoutJob: Job? = null
             try {
-                socket = device.createRfcommSocketToServiceRecord(uuid)
+                currentCoroutineContext().ensureActive()
+                socket = createSocket()
+                val connectionContext = currentCoroutineContext()
+                synchronized(connectionLock) {
+                    connectionContext.ensureActive()
+                    connectingSockets[device.address] = socket
+                }
+                val connectingSocket = socket
+                timeoutJob = scope.launch {
+                    delay(10_000L)
+                    closeSocket(connectingSocket)
+                }
                 socket.connect()
+                currentCoroutineContext().ensureActive()
                 return socket
             } catch (e: IOException) {
-                Log.d(TAG, "RFCOMM connect failed for ${device.address} UUID $uuid: ${e.message}")
-                try {
-                    socket?.close()
-                } catch (_: IOException) {
-                }
+                Log.d(TAG, "RFCOMM connect failed for ${device.address}: ${e.message}")
+                socket?.let(::closeSocket)
+                socket?.let { connectingSockets.remove(device.address, it) }
             } catch (e: SecurityException) {
+                socket?.let(::closeSocket)
                 Log.w(TAG, "SecurityException connecting RFCOMM: ${e.message}")
                 return null
+            } finally {
+                timeoutJob?.cancel()
+                if (!currentCoroutineContext().isActive) socket?.let(::closeSocket)
             }
         }
         return null
+    }
+
+    private fun createChannelSocket(device: BluetoothDevice, channel: Int, insecure: Boolean): BluetoothSocket {
+        // The Bluetooth module does not expose fixed RFCOMM channels in its app stubs.
+        val method = if (insecure) "createInsecureRfcommSocket" else "createRfcommSocket"
+        return try {
+            BluetoothDevice::class.java.getMethod(method, Int::class.javaPrimitiveType)
+                .invoke(device, channel) as BluetoothSocket
+        } catch (e: ReflectiveOperationException) {
+            throw IOException("Cannot create RFCOMM socket on channel $channel", e.cause ?: e)
+        }
+    }
+
+    private fun closeSocket(socket: BluetoothSocket) {
+        try {
+            socket.close()
+        } catch (_: IOException) {
+        }
     }
 
     fun setNoiseMode(address: String, mode: NoiseControlMode) =
@@ -229,10 +342,16 @@ object TwsDeviceManager {
         address, DeviceToggle.BASS_ENGINE, enabled,
     )
 
-    private fun setFeature(address: String, toggle: DeviceToggle, enabled: Boolean) =
+    fun setFeature(address: String, toggle: DeviceToggle, enabled: Boolean) =
         sessions[address]?.let { session ->
-            scope.launch { session.setFeatureToggle(toggle.featureId, enabled) }
+            scope.launch { session.setFeature(toggle, enabled) }
         }
+
+    fun setGain(address: String, level: Int) =
+        sessions[address]?.let { session -> scope.launch { session.setGain(level) } }
+
+    fun setCustomEqualizer(address: String, gainsTenths: List<Int>) =
+        sessions[address]?.let { session -> scope.async { session.setCustomEqualizer(gainsTenths) } }
 
     fun toggleFindEarbuds(address: String) {
         val session = sessions[address] ?: return
@@ -240,9 +359,12 @@ object TwsDeviceManager {
         scope.launch { session.setFindEarbuds(!ringing) }
     }
 
-    private fun resolveModel(device: BluetoothDevice): OplusModelDefinition? {
-        val name = safeName(device)
-        return OplusCatalog.findByBluetoothName(name)
+    private fun resolveModel(device: BluetoothDevice): TwsDeviceProfile? {
+        return try {
+            TwsDeviceCatalog.find(device.name.orEmpty()) ?: TwsDeviceCatalog.find(device.alias.orEmpty())
+        } catch (_: SecurityException) {
+            null
+        }
     }
 
     private fun safeName(device: BluetoothDevice): String {
@@ -263,25 +385,8 @@ object TwsDeviceManager {
 
     private fun initialDisconnectedState(
         device: BluetoothDevice,
-        def: OplusModelDefinition,
-    ): TwsDeviceState = TwsDeviceState(
-        address = device.address,
-        bluetoothName = safeName(device),
-        modelId = def.modelId,
-        marketingNameRes = def.marketingNameRes,
-        brand = def.brand,
-        isNeckband = def.isNeckband,
-        connectionState = ConnectionState.DISCONNECTED,
-        noiseModes = def.noiseModes,
-        eqPresets = def.eqPresets,
-        supportedSpatialModes = def.spatialModes,
-        hasSpatialV2 = def.spatialModes.contains(SpatialAudioMode.HEAD_TRACKING),
-        supportsBassEngine = def.supportsBassEngine,
-        supportsInEarDetection = def.supportsInEarDetection,
-        supportsGamingMode = def.supportsGamingMode,
-        supportsDualConnection = def.supportsDualConnection,
-        supportsFindEarbuds = def.supportsFindEarbuds,
-    )
+        def: TwsDeviceProfile,
+    ): TwsDeviceState = def.initialState(device.address, safeName(device))
 
     private inline fun updateDeviceState(
         address: String,

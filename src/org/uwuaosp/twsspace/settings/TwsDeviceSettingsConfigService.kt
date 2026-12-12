@@ -51,6 +51,7 @@ class TwsDeviceSettingsConfigService : Service() {
         callback: IGetDeviceSettingsConfigCallback,
     ) {
         TwsDeviceManager.init(this)
+        val supported = TwsDeviceManager.devices.value.containsKey(device.bluetoothAddress)
         val mainItems = buildList {
             add(builtinItem(DeviceSettingId.DEVICE_SETTING_ID_UNKNOWN, "bluetooth_details_banner"))
             add(builtinItem(DeviceSettingId.DEVICE_SETTING_ID_GENERAL_BLUETOOTH_DEVICE_HEADER, "general_bluetooth_device_header"))
@@ -60,15 +61,24 @@ class TwsDeviceSettingsConfigService : Service() {
             add(builtinItem(DeviceSettingId.DEVICE_SETTING_ID_HEARING_AID_SPACE_LAYOUT, "hearing_aid_space_layout"))
             add(builtinItem(DeviceSettingId.DEVICE_SETTING_ID_ACTION_BUTTONS, "action_buttons"))
 
-            add(providerItem(SETTING_ID_RECONNECT))
-            add(providerItem(SETTING_ID_CONTROL_CONNECTING))
-            add(providerItem(DeviceSettingId.DEVICE_SETTING_ID_ANC, GROUP_NOISE))
-            add(providerItem(SETTING_ID_EQ, GROUP_SOUND))
-            add(providerItem(SETTING_ID_BASS, GROUP_SOUND))
-            add(providerItem(SETTING_ID_SPATIAL, GROUP_SPATIAL))
-            add(providerItem(SETTING_ID_IN_EAR, GROUP_FEATURES))
-            add(providerItem(SETTING_ID_GAMING, GROUP_FEATURES))
-            add(providerItem(SETTING_ID_DUAL, GROUP_FEATURES))
+            if (supported) {
+                add(providerItem(SETTING_ID_RECONNECT))
+                add(providerItem(SETTING_ID_CONTROL_CONNECTING))
+                add(providerItem(DeviceSettingId.DEVICE_SETTING_ID_ANC, GROUP_NOISE))
+                add(providerItem(SETTING_ID_EQ, GROUP_SOUND))
+                add(providerItem(SETTING_ID_CUSTOM_EQ, GROUP_SOUND))
+                add(providerItem(SETTING_ID_GAIN, GROUP_SOUND))
+                add(providerItem(SETTING_ID_BASS, GROUP_SOUND))
+                add(providerItem(SETTING_ID_LDAC, GROUP_SOUND))
+                add(providerItem(SETTING_ID_LHDC, GROUP_SOUND))
+                add(providerItem(SETTING_ID_LC3, GROUP_SOUND))
+                add(providerItem(SETTING_ID_SPATIAL, GROUP_SPATIAL))
+                add(providerItem(SETTING_ID_IN_EAR, GROUP_FEATURES))
+                add(providerItem(SETTING_ID_GAMING, GROUP_FEATURES))
+                add(providerItem(SETTING_ID_LOW_LATENCY, GROUP_FEATURES))
+                add(providerItem(SETTING_ID_WIND, GROUP_FEATURES))
+                add(providerItem(SETTING_ID_DUAL, GROUP_FEATURES))
+            }
 
             add(builtinItem(DeviceSettingId.DEVICE_SETTING_ID_DEVICE_STYLUS, "device_stylus"))
             add(builtinItem(DeviceSettingId.DEVICE_SETTING_ID_UNKNOWN, "audio_sharing_control"))
@@ -123,6 +133,13 @@ class TwsDeviceSettingsConfigService : Service() {
         const val SETTING_ID_EQ = 1010
         const val SETTING_ID_RECONNECT = 1011
         const val SETTING_ID_CONTROL_CONNECTING = 1012
+        const val SETTING_ID_LOW_LATENCY = 1013
+        const val SETTING_ID_WIND = 1014
+        const val SETTING_ID_LDAC = 1015
+        const val SETTING_ID_LHDC = 1016
+        const val SETTING_ID_LC3 = 1017
+        const val SETTING_ID_GAIN = 1018
+        const val SETTING_ID_CUSTOM_EQ = 1019
 
         private const val GROUP_NOISE = 0
         private const val GROUP_SOUND = 1

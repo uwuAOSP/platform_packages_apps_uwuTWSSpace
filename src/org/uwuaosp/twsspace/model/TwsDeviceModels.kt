@@ -23,21 +23,22 @@ enum class NoiseControlMode {
 }
 
 /** Spatial audio mode. */
-enum class SpatialAudioMode(val wireValue: Int) {
-    OFF(0),
-    FIXED(1),
-    HEAD_TRACKING(2);
+enum class SpatialAudioMode {
+    OFF,
+    FIXED,
+    HEAD_TRACKING,
+}
 
-    companion object {
-        fun fromWire(value: Int): SpatialAudioMode =
-            entries.firstOrNull { it.wireValue == value } ?: OFF
-    }
+enum class DeviceForm {
+    EARBUDS,
+    NECKBAND,
+    HEADPHONES,
 }
 
 /** Battery reading for a single component (left, right, case, or main). */
 data class BatteryReading(
     val level: Int,
-    val isCharging: Boolean,
+    val isCharging: Boolean? = null,
 )
 
 /** Combined battery state across components. */
@@ -67,14 +68,16 @@ data class EqPreset(
 )
 
 /** Feature toggle identifiers shared across device models. */
-enum class DeviceToggle(val featureId: Int) {
-    IN_EAR_DETECTION(0x04),
-    GAMING_MODE(0x06),
-    GAMING_MASTER(0x28),
-    DUAL_CONNECTION(0x11),
-    BASS_ENGINE(0x1D),
-    SPATIAL_V1(0x1B),
-    HI_RES(0x18),
+enum class DeviceToggle {
+    IN_EAR_DETECTION,
+    GAMING_MODE,
+    LOW_LATENCY,
+    DUAL_CONNECTION,
+    BASS_ENGINE,
+    WIND_SUPPRESSION,
+    LDAC,
+    LHDC,
+    LC3,
 }
 
 /** Live state snapshot for one Bluetooth audio device. */
@@ -84,7 +87,7 @@ data class TwsDeviceState(
     val modelId: String,
     @param:StringRes val marketingNameRes: Int,
     val brand: String,
-    val isNeckband: Boolean,
+    val form: DeviceForm,
     val bluetoothConnected: Boolean = false,
     val connectionState: ConnectionState = ConnectionState.DISCONNECTED,
     val battery: BatteryState = BatteryState(),
@@ -95,6 +98,7 @@ data class TwsDeviceState(
     val currentNoiseMode: NoiseControlMode? = null,
     val eqPresets: List<EqPreset> = emptyList(),
     val currentEqIndex: Int? = null,
+    val customEqualizer: CustomEqualizer? = null,
     val supportedSpatialModes: List<SpatialAudioMode> = emptyList(),
     val currentSpatialMode: SpatialAudioMode? = null,
     val hasSpatialV2: Boolean = false,
@@ -104,8 +108,18 @@ data class TwsDeviceState(
     val inEarDetectionEnabled: Boolean? = null,
     val supportsGamingMode: Boolean = false,
     val gamingModeEnabled: Boolean? = null,
+    val separateGamingMode: Boolean = false,
+    val supportsLowLatency: Boolean = false,
+    val lowLatencyEnabled: Boolean? = null,
+    val supportsWindSuppression: Boolean = false,
+    val windSuppressionEnabled: Boolean? = null,
     val supportsDualConnection: Boolean = false,
     val dualConnectionEnabled: Boolean? = null,
+    val ldacEnabled: Boolean? = null,
+    val lhdcEnabled: Boolean? = null,
+    val lc3Enabled: Boolean? = null,
+    val gainLevel: Int? = null,
+    val gainLevels: List<Int> = emptyList(),
     val supportsFindEarbuds: Boolean = false,
     val isRinging: Boolean = false,
 )
